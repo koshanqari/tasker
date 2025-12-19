@@ -1,0 +1,6 @@
+Options -MultiViews
+RewriteEngine On
+
+# Handle React Router client-side routing
+# Redirect all requests to index.html except for API calls and static files
+RewriteRule ^(?!api/).*$ /index.html [QSA,L]

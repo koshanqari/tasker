@@ -1,0 +1,2225 @@
+import React, { useState, useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import axios from 'axios';
+import './App.css';
+
+// Simple test component to verify React works
+const TestApp = () => {
+  return (
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+      <div className="text-center">
+        <h1 className="text-4xl font-bold text-gray-900 mb-4">TaskChime Loading...</h1>
+        <p className="text-gray-600">Testing React mounting - Step 1</p>
+      </div>
+    </div>
+  );
+};
+
+function App() {
+  return <TestApp />;
+}
+
+export default App;
+
+// Error Boundary Component for Production Stability
+class ErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, error: null };
+  }
+
+  static getDerivedStateFromError(error) {
+    return { hasError: true, error };
+  }
+
+  componentDidCatch(error, errorInfo) {
+    console.error('TaskChime Error:', error, errorInfo);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+          <div className="text-center">
+            <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+              <svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+            </div>
+            <h1 className="text-2xl font-bold text-gray-900 mb-2">Something went wrong</h1>
+            <p className="text-gray-600 mb-4">We're sorry, but something unexpected happened.</p>
+            <button 
+              onClick={() => window.location.reload()} 
+              className="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg"
+            >
+              Reload Page
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
+// Components
+import { Button } from './components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './components/ui/card';
+import { Input } from './components/ui/input';
+import { Label } from './components/ui/label';
+import { Badge } from './components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './components/ui/select';
+import { Textarea } from './components/ui/textarea';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from './components/ui/dialog';
+import { Avatar, AvatarFallback, AvatarImage } from './components/ui/avatar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from './components/ui/dropdown-menu';
+import { Calendar } from './components/ui/calendar';
+import { Popover, PopoverContent, PopoverTrigger } from './components/ui/popover';
+import { toast } from 'sonner';
+import { Toaster } from './components/ui/sonner';
+
+// Icons
+import { 
+  Plus, 
+  Calendar as CalendarIcon, 
+  Settings, 
+  LogOut, 
+  ChevronDown, 
+  Building2, 
+  Users, 
+  Bell,
+  CheckCircle,
+  Clock,
+  AlertCircle,
+  User,
+  Mail,
+  Shield,
+  Crown
+} from 'lucide-react';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
+
+// Legal Pages Components
+const PrivacyPolicy = () => {
+  return (
+    <div className="min-h-screen bg-gray-50 py-12">
+      <div className="max-w-4xl mx-auto px-6">
+        {/* Header with back button */}
+        <div className="mb-8">
+          <Button 
+            variant="ghost" 
+            onClick={() => window.location.href = '/'}
+            className="mb-4"
+          >
+            ← Back to Home
+          </Button>
+        </div>
+        
+        <div className="bg-white rounded-lg shadow-sm p-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-8">Privacy Policy</h1>
+          
+          <div className="space-y-6 text-gray-700">
+            <section>
+              <h2 className="text-xl font-semibold text-gray-900 mb-3">Information We Collect</h2>
+              <p>TaskChime collects information you provide directly to us, such as when you create an account, use our services, or contact us for support.</p>
+            </section>
+            
+            <section>
+              <h2 className="text-xl font-semibold text-gray-900 mb-3">How We Use Your Information</h2>
+              <p>We use the information we collect to provide, maintain, and improve our services, process transactions, and communicate with you.</p>
+            </section>
+            
+            <section>
+              <h2 className="text-xl font-semibold text-gray-900 mb-3">Information Sharing</h2>
+              <p>We do not sell, trade, or otherwise transfer your personal information to third parties without your consent, except as described in this policy.</p>
+            </section>
+            
+            <section>
+              <h2 className="text-xl font-semibold text-gray-900 mb-3">Data Security</h2>
+              <p>We implement appropriate security measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction.</p>
+            </section>
+            
+            <section>
+              <h2 className="text-xl font-semibold text-gray-900 mb-3">Contact Information</h2>
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <p><strong>KIWCO</strong></p>
+                <p>5th Floor, Horizon Centre</p>
+                <p>Gurgaon - 122002, Haryana, India</p>
+                <p>Email: privacy@taskchime.com</p>
+              </div>
+            </section>
+          </div>
+          
+          <div className="mt-8 pt-8 border-t border-gray-200">
+            <p className="text-sm text-gray-600">
+              Last updated: {new Date().toLocaleDateString()}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const TermsOfService = () => {
+  return (
+    <div className="min-h-screen bg-gray-50 py-12">
+      <div className="max-w-4xl mx-auto px-6">
+        {/* Header with back button */}
+        <div className="mb-8">
+          <Button 
+            variant="ghost" 
+            onClick={() => window.location.href = '/'}
+            className="mb-4"
+          >
+            ← Back to Home
+          </Button>
+        </div>
+        
+        <div className="bg-white rounded-lg shadow-sm p-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-8">Terms of Service</h1>
+          
+          <div className="space-y-6 text-gray-700">
+            <section>
+              <h2 className="text-xl font-semibold text-gray-900 mb-3">Acceptance of Terms</h2>
+              <p>By accessing and using TaskChime, you accept and agree to be bound by the terms and provision of this agreement.</p>
+            </section>
+            
+            <section>
+              <h2 className="text-xl font-semibold text-gray-900 mb-3">Service Description</h2>
+              <p>TaskChime is a multi-tenant task management and collaboration platform provided by KIWCO for teams and organizations.</p>
+            </section>
+            
+            <section>
+              <h2 className="text-xl font-semibold text-gray-900 mb-3">Subscription Plans</h2>
+              <ul className="list-disc list-inside space-y-2">
+                <li><strong>Free Plan:</strong> Up to 3 tasks per workspace with basic features</li>
+                <li><strong>Pro Plan:</strong> $20 USD per month per workspace with unlimited tasks and advanced features</li>
+              </ul>
+            </section>
+            
+            <section>
+              <h2 className="text-xl font-semibold text-gray-900 mb-3">User Responsibilities</h2>
+              <p>You are responsible for maintaining the confidentiality of your account and password and for restricting access to your computer.</p>
+            </section>
+            
+            <section>
+              <h2 className="text-xl font-semibold text-gray-900 mb-3">Payment Terms</h2>
+              <p>Pro subscriptions are billed monthly in advance. All fees are non-refundable except as required by law.</p>
+            </section>
+            
+            <section>
+              <h2 className="text-xl font-semibold text-gray-900 mb-3">Service Availability</h2>
+              <p>While we strive for 99.9% uptime, we do not guarantee that the service will be available at all times.</p>
+            </section>
+            
+            <section>
+              <h2 className="text-xl font-semibold text-gray-900 mb-3">Contact Information</h2>
+              <div className="bg-gray-50 p-4 rounded-lg">
+                <p><strong>KIWCO</strong></p>
+                <p>5th Floor, Horizon Centre</p>
+                <p>Gurgaon - 122002, Haryana, India</p>
+                <p>Email: legal@taskchime.com</p>
+              </div>
+            </section>
+          </div>
+          
+          <div className="mt-8 pt-8 border-t border-gray-200">
+            <p className="text-sm text-gray-600">
+              Last updated: {new Date().toLocaleDateString()}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// API helper with loading states
+const api = axios.create({
+  baseURL: API,
+  withCredentials: true,
+  timeout: 30000, // 30 second timeout for production
+});
+
+// Add request interceptor for loading states
+api.interceptors.request.use(
+  (config) => {
+    // Add timestamp to prevent caching issues
+    config.metadata = { startTime: new Date() };
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// Add auth interceptor with better error handling
+api.interceptors.response.use(
+  (response) => {
+    // Log successful requests in development
+    if (process.env.NODE_ENV === 'development') {
+      const duration = new Date() - response.config.metadata.startTime;
+      console.log(`✅ ${response.config.method?.toUpperCase()} ${response.config.url} - ${duration}ms`);
+    }
+    return response;
+  },
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('user');
+      window.location.href = '/';
+    }
+    // Log errors
+    console.error('API Error:', error.response?.data || error.message);
+    return Promise.reject(error);
+  }
+);
+
+// Priority colors
+const getPriorityColor = (priority) => {
+  switch (priority) {
+    case 'High': return 'bg-red-100 text-red-800 border-red-200';
+    case 'Medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+    case 'Low': return 'bg-green-100 text-green-800 border-green-200';
+    default: return 'bg-gray-100 text-gray-800 border-gray-200';
+  }
+};
+
+// Status colors
+const getStatusColor = (status) => {
+  switch (status) {
+    case 'Completed': return 'bg-green-100 text-green-800 border-green-200';
+    case 'In Progress': return 'bg-blue-100 text-blue-800 border-blue-200';
+    case 'Due Soon': return 'bg-orange-100 text-orange-800 border-orange-200';
+    case 'Overdue': return 'bg-red-100 text-red-800 border-red-200';
+    case 'Pending': return 'bg-gray-100 text-gray-800 border-gray-200';
+    case 'Canceled': return 'bg-gray-100 text-gray-600 border-gray-200';
+    default: return 'bg-gray-100 text-gray-800 border-gray-200';
+  }
+};
+
+// Landing Page Component
+const LandingPage = () => {
+  const navigate = useNavigate();
+  const [demoVideoUrl, setDemoVideoUrl] = useState('');
+
+  useEffect(() => {
+    // Get demo video URL from admin settings
+    const fetchDemoUrl = async () => {
+      try {
+        const response = await api.get('/admin/settings');
+        const demoUrl = response.data?.general?.DEMO_VIDEO_URL;
+        if (demoUrl) {
+          setDemoVideoUrl(demoUrl);
+        }
+      } catch (error) {
+        // Admin settings not accessible or not configured
+        console.log('Demo video URL not configured');
+      }
+    };
+    
+    fetchDemoUrl();
+  }, []);
+
+  const handleLogin = () => {
+    const redirectUrl = encodeURIComponent(window.location.origin + '/profile');
+    const authUrl = `https://auth.emergentagent.com/?redirect=${redirectUrl}`;
+    console.log('Redirecting to:', authUrl);
+    window.location.href = authUrl;
+  };
+
+  const handleWatchDemo = () => {
+    if (demoVideoUrl) {
+      window.open(demoVideoUrl, '_blank');
+    } else {
+      toast.info('Demo video will be available soon! Please check back later.');
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+      {/* Navigation */}
+      <nav className="px-6 py-4">
+        <div className="max-w-7xl mx-auto flex justify-between items-center">
+          <div className="flex items-center space-x-2">
+            <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+              <Bell className="w-5 h-5 text-white" />
+            </div>
+            <span className="text-2xl font-bold text-gray-900">TaskChime</span>
+          </div>
+          <Button onClick={handleLogin} className="bg-indigo-600 hover:bg-indigo-700">
+            Sign in with Google
+          </Button>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <section className="px-6 py-20">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="space-y-8">
+              <div className="space-y-4">
+                <Badge className="bg-indigo-100 text-indigo-700 border-indigo-200">
+                  Multi-tenant Task Management
+                </Badge>
+                <h1 className="text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
+                  Organize Tasks,<br />
+                  <span className="text-indigo-600">Boost Productivity</span>
+                </h1>
+                <p className="text-xl text-gray-600 leading-relaxed">
+                  TaskChime is the ultimate task and reminder app for small offices, cafés, and factories. 
+                  Manage multiple workspaces, assign tasks, and never miss deadlines.
+                </p>
+              </div>
+              
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button 
+                  onClick={handleLogin}
+                  size="lg" 
+                  className="bg-indigo-600 hover:bg-indigo-700 text-lg px-8 py-3"
+                >
+                  Get Started Free
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="lg"
+                  className="text-lg px-8 py-3 border-2"
+                  onClick={handleWatchDemo}
+                >
+                  Watch Demo
+                </Button>
+              </div>
+
+              <div className="flex items-center space-x-8 pt-4">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-gray-900">50K+</div>
+                  <div className="text-sm text-gray-600">Tasks Managed</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-gray-900">1K+</div>
+                  <div className="text-sm text-gray-600">Teams</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-gray-900">99.9%</div>
+                  <div className="text-sm text-gray-600">Uptime</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative">
+              <div className="grid grid-cols-2 gap-4">
+                <img 
+                  src="https://images.unsplash.com/photo-1552664730-d307ca884978" 
+                  alt="Task Management"
+                  className="rounded-2xl shadow-2xl object-cover h-64 w-full"
+                />
+                <img 
+                  src="https://images.unsplash.com/photo-1633431304018-2dc90c87db87" 
+                  alt="Team Collaboration"
+                  className="rounded-2xl shadow-2xl object-cover h-64 w-full mt-8"
+                />
+              </div>
+              <img 
+                src="https://images.unsplash.com/photo-1694383596051-48a99dad84c3" 
+                alt="Modern office workspace with city view"
+                className="rounded-2xl shadow-2xl object-cover h-32 w-full mt-4"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section id="features" className="px-6 py-20 bg-white">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">
+              Everything you need to manage tasks
+            </h2>
+            <p className="text-xl text-gray-600 max-w-3xl mx-auto">
+              From simple task creation to advanced workspace management, TaskChime has all the features your team needs.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            <Card className="p-6 hover:shadow-lg transition-shadow">
+              <div className="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4">
+                <Building2 className="w-6 h-6 text-indigo-600" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Multi-Tenant Workspaces</h3>
+              <p className="text-gray-600">
+                Create separate workspaces for different teams, projects, or departments with role-based access control.
+              </p>
+            </Card>
+
+            <Card className="p-6 hover:shadow-lg transition-shadow">
+              <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                <Bell className="w-6 h-6 text-green-600" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Smart Reminders</h3>
+              <p className="text-gray-600">
+                Never miss a deadline with customizable email reminders and notifications for upcoming tasks.
+              </p>
+            </Card>
+
+            <Card className="p-6 hover:shadow-lg transition-shadow">
+              <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                <Users className="w-6 h-6 text-blue-600" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">Team Collaboration</h3>
+              <p className="text-gray-600">
+                Assign tasks to team members, track progress, and collaborate effectively with real-time updates.
+              </p>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing Section */}
+      <section id="pricing" className="px-6 py-20 bg-gray-50">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-16">
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">
+              Simple, transparent pricing
+            </h2>
+            <p className="text-xl text-gray-600">
+              Start free, upgrade when you need more power
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+            <Card className="p-8 border-2">
+              <div className="text-center mb-8">
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">Free</h3>
+                <div className="text-4xl font-bold text-gray-900 mb-2">$0</div>
+                <p className="text-gray-600">Perfect for small teams</p>
+              </div>
+              
+              <ul className="space-y-4 mb-8">
+                <li className="flex items-center">
+                  <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
+                  <span>Up to 3 tasks per workspace</span>
+                </li>
+                <li className="flex items-center">
+                  <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
+                  <span>Basic email reminders</span>
+                </li>
+                <li className="flex items-center">
+                  <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
+                  <span>Multiple workspaces</span>
+                </li>
+              </ul>
+              
+              <Button onClick={handleLogin} className="w-full" variant="outline">
+                Get Started Free
+              </Button>
+            </Card>
+
+            <Card className="p-8 border-2 border-indigo-500 relative">
+              <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                <Badge className="bg-indigo-600 text-white">Most Popular</Badge>
+              </div>
+              
+              <div className="text-center mb-8">
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">Pro</h3>
+                <div className="text-4xl font-bold text-gray-900 mb-2">$20</div>
+                <p className="text-gray-600">per workspace/month</p>
+              </div>
+              
+              <ul className="space-y-4 mb-8">
+                <li className="flex items-center">
+                  <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
+                  <span>Unlimited tasks</span>
+                </li>
+                <li className="flex items-center">
+                  <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
+                  <span>Advanced reminders</span>
+                </li>
+                <li className="flex items-center">
+                  <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
+                  <span>Priority support</span>
+                </li>
+                <li className="flex items-center">
+                  <CheckCircle className="w-5 h-5 text-green-500 mr-3" />
+                  <span>Analytics & reports</span>
+                </li>
+              </ul>
+              
+              <Button onClick={handleLogin} className="w-full bg-indigo-600 hover:bg-indigo-700">
+                Start Pro Trial
+              </Button>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="px-6 py-12 bg-gray-900 text-white">
+        <div className="max-w-7xl mx-auto">
+          <div className="grid md:grid-cols-4 gap-8">
+            <div className="col-span-2">
+              <div className="flex items-center space-x-2 mb-4">
+                <div className="w-8 h-8 bg-indigo-600 rounded-lg flex items-center justify-center">
+                  <Bell className="w-5 h-5 text-white" />
+                </div>
+                <span className="text-2xl font-bold">TaskChime</span>
+              </div>
+              <p className="text-gray-400 mb-4">
+                Professional task management for teams. Built for productivity and collaboration.
+              </p>
+              <div className="text-sm text-gray-400">
+                <p><strong>KIWCO</strong></p>
+                <p>5th Floor, Horizon Centre</p>
+                <p>Gurgaon - 122002, Haryana, India</p>
+              </div>
+            </div>
+            
+            <div>
+              <h3 className="font-semibold mb-4">Product</h3>
+              <ul className="space-y-2 text-gray-400">
+                <li><a href="#features" className="hover:text-white">Features</a></li>
+                <li><a href="#pricing" className="hover:text-white">Pricing</a></li>
+                <li><a href="/admin" className="hover:text-white">Admin</a></li>
+              </ul>
+            </div>
+            
+            <div>
+              <h3 className="font-semibold mb-4">Legal</h3>
+              <ul className="space-y-2 text-gray-400">
+                <li><a href="/privacy" className="hover:text-white">Privacy Policy</a></li>
+                <li><a href="/terms" className="hover:text-white">Terms of Service</a></li>
+                <li><a href="mailto:support@taskchime.com" className="hover:text-white">Support</a></li>
+              </ul>
+            </div>
+          </div>
+          
+          <div className="border-t border-gray-800 mt-8 pt-8 text-center">
+            <p className="text-gray-400">
+              © {new Date().getFullYear()} TaskChime by KIWCO. All rights reserved.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+};
+
+// Profile redirect handler
+const ProfilePage = () => {
+  const navigate = useNavigate();
+  
+  useEffect(() => {
+    const handleAuthRedirect = async () => {
+      // Parse session_id from URL fragment
+      const hash = window.location.hash;
+      const params = new URLSearchParams(hash.replace('#', ''));
+      const sessionId = params.get('session_id');
+      
+      if (sessionId) {
+        try {
+          const response = await api.get('/profile', {
+            headers: { 'X-Session-ID': sessionId }
+          });
+          
+          const { user, redirect_url, onboarding } = response.data;
+          localStorage.setItem('user', JSON.stringify(user));
+          
+          if (onboarding) {
+            toast.success('Welcome to TaskChime! Your workspace has been created.');
+          }
+          
+          // Redirect to dashboard
+          navigate(redirect_url || '/dashboard');
+        } catch (error) {
+          console.error('Auth error:', error);
+          toast.error('Authentication failed. Please try again.');
+          navigate('/');
+        }
+      } else {
+        // Try to get existing session
+        try {
+          const response = await api.get('/profile');
+          const { user, redirect_url } = response.data;
+          localStorage.setItem('user', JSON.stringify(user));
+          navigate(redirect_url || '/dashboard');
+        } catch (error) {
+          navigate('/');
+        }
+      }
+    };
+    
+    handleAuthRedirect();
+  }, [navigate]);
+  
+  return (
+    <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-indigo-600 mx-auto"></div>
+        <p className="mt-4 text-lg text-gray-600">Setting up your workspace...</p>
+      </div>
+    </div>
+  );
+};
+
+// Task Item Component
+const TaskItem = ({ task, onUpdate, currentUser, members }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const [status, setStatus] = useState(task.status);
+  const [acceptanceState, setAcceptanceState] = useState(task.acceptance_state);
+  
+  const getAssigneeInfo = () => {
+    if (task.assignee_user_id) {
+      const member = members.find(m => m.user_id === task.assignee_user_id);
+      return member ? member.display_name || member.email : task.assignee_email;
+    }
+    return task.assignee_email || 'Unassigned';
+  };
+  
+  const handleUpdate = async () => {
+    try {
+      await onUpdate(task.id, { status, acceptance_state: acceptanceState });
+      setIsOpen(false);
+      toast.success('Task updated successfully');
+    } catch (error) {
+      toast.error('Failed to update task');
+    }
+  };
+  
+  const formatDate = (dateString) => {
+    if (!dateString) return '';
+    return new Date(dateString).toLocaleDateString();
+  };
+  
+  return (
+    <>
+      <Card 
+        className="p-4 hover:shadow-md transition-shadow cursor-pointer"
+        onClick={() => setIsOpen(true)}
+      >
+        <div className="flex items-start justify-between">
+          <div className="flex-1 min-w-0">
+            <h3 className="font-semibold text-gray-900 truncate">{task.title}</h3>
+            {task.description && (
+              <p className="text-sm text-gray-600 mt-1 line-clamp-2">{task.description}</p>
+            )}
+            <div className="flex items-center space-x-2 mt-2">
+              <Badge className={getStatusColor(task.status)}>
+                {task.status}
+              </Badge>
+              <Badge className={getPriorityColor(task.priority)}>
+                {task.priority}
+              </Badge>
+              {task.due_at && (
+                <div className="flex items-center text-sm text-gray-500">
+                  <Clock className="w-4 h-4 mr-1" />
+                  {formatDate(task.due_at)}
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="text-right ml-4">
+            <p className="text-sm text-gray-600 truncate">
+              {getAssigneeInfo()}
+            </p>
+          </div>
+        </div>
+      </Card>
+
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Update Task</DialogTitle>
+            <DialogDescription>
+              Update the status and acceptance state of this task.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="status">Status</Label>
+              <Select value={status} onValueChange={setStatus}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Pending">Pending</SelectItem>
+                  <SelectItem value="In Progress">In Progress</SelectItem>
+                  <SelectItem value="Due Soon">Due Soon</SelectItem>
+                  <SelectItem value="Overdue">Overdue</SelectItem>
+                  <SelectItem value="Completed">Completed</SelectItem>
+                  <SelectItem value="Canceled">Canceled</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <Label htmlFor="acceptance">Acceptance</Label>
+              <Select value={acceptanceState} onValueChange={setAcceptanceState}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="None">None</SelectItem>
+                  <SelectItem value="Accepted">Accepted</SelectItem>
+                  <SelectItem value="Declined">Declined</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <Button onClick={handleUpdate} className="w-full">
+              Update Task
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+// Enhanced Create Task Dialog with Auto-suggest
+const CreateTaskDialog = ({ isOpen, onClose, onSubmit, members }) => {
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [priority, setPriority] = useState('Medium');
+  const [assigneeUserId, setAssigneeUserId] = useState('');
+  const [assigneeEmail, setAssigneeEmail] = useState('');
+  const [dueDate, setDueDate] = useState(null);
+  const [reminderPlan, setReminderPlan] = useState('None');
+  const [memberSearch, setMemberSearch] = useState('');
+  const [showMemberSuggestions, setShowMemberSuggestions] = useState(false);
+  const [filteredMembers, setFilteredMembers] = useState([]);
+  
+  // Filter members based on search
+  useEffect(() => {
+    if (memberSearch) {
+      const filtered = members.filter(member =>
+        member.display_name?.toLowerCase().includes(memberSearch.toLowerCase()) ||
+        member.email.toLowerCase().includes(memberSearch.toLowerCase())
+      );
+      setFilteredMembers(filtered);
+      setShowMemberSuggestions(filtered.length > 0);
+    } else {
+      setFilteredMembers(members);
+      setShowMemberSuggestions(false);
+    }
+  }, [memberSearch, members]);
+  
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    try {
+      await onSubmit({
+        title,
+        description,
+        priority,
+        assignee_user_id: assigneeUserId || null,
+        assignee_email: assigneeEmail || null,
+        due_at: dueDate ? dueDate.toISOString() : null,
+        reminder_plan: reminderPlan
+      });
+      
+      // Reset form
+      setTitle('');
+      setDescription('');
+      setPriority('Medium');
+      setAssigneeUserId('');
+      setAssigneeEmail('');
+      setMemberSearch('');
+      setDueDate(null);
+      setReminderPlan('None');
+      
+      onClose();
+      toast.success('Task created successfully');
+    } catch (error) {
+      if (error.response?.status === 403) {
+        toast.error('Free plan limit reached. Upgrade to Pro for unlimited tasks.');
+      } else {
+        toast.error('Failed to create task');
+      }
+    }
+  };
+  
+  const selectMember = (member) => {
+    setAssigneeUserId(member.user_id);
+    setAssigneeEmail(member.email);
+    setMemberSearch(member.display_name || member.email);
+    setShowMemberSuggestions(false);
+  };
+  
+  const handleMemberSearchChange = (e) => {
+    const value = e.target.value;
+    setMemberSearch(value);
+    
+    // If user clears the search, reset assignee
+    if (!value) {
+      setAssigneeUserId('');
+      setAssigneeEmail('');
+    } else {
+      // Check if it's an email address (contains @)
+      if (value.includes('@')) {
+        setAssigneeEmail(value);
+        setAssigneeUserId('');
+      }
+    }
+  };
+  
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Create New Task</DialogTitle>
+          <DialogDescription>
+            Add a new task to your workspace.
+          </DialogDescription>
+        </DialogHeader>
+        
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <Label htmlFor="title">Task Title *</Label>
+            <Input
+              id="title"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="What needs to be done?"
+              required
+              maxLength={100}
+            />
+          </div>
+          
+          <div>
+            <Label htmlFor="description">Description</Label>
+            <Textarea
+              id="description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Add more details (optional)"
+              rows={3}
+            />
+          </div>
+          
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="priority">Priority</Label>
+              <Select value={priority} onValueChange={setPriority}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Low">Low</SelectItem>
+                  <SelectItem value="Medium">Medium</SelectItem>
+                  <SelectItem value="High">High</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div>
+              <Label htmlFor="due-date">Due Date</Label>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="w-full justify-start text-left font-normal"
+                  >
+                    <CalendarIcon className="mr-2 h-4 w-4" />
+                    {dueDate ? dueDate.toLocaleDateString() : "Optional"}
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <Calendar
+                    mode="single"
+                    selected={dueDate}
+                    onSelect={setDueDate}
+                    initialFocus
+                  />
+                </PopoverContent>
+              </Popover>
+            </div>
+          </div>
+          
+          <div className="relative">
+            <Label htmlFor="assignee">Assign to Member or Email</Label>
+            <Input
+              id="assignee"
+              value={memberSearch}
+              onChange={handleMemberSearchChange}
+              placeholder="Type member name or email address"
+              onFocus={() => setShowMemberSuggestions(filteredMembers.length > 0)}
+            />
+            
+            {showMemberSuggestions && (
+              <div className="absolute z-10 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-auto">
+                {filteredMembers.map((member) => (
+                  <div
+                    key={member.id}
+                    className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center space-x-2"
+                    onClick={() => selectMember(member)}
+                  >
+                    <Avatar className="h-6 w-6">
+                      <AvatarFallback className="text-xs">
+                        {(member.display_name || member.email).charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-medium text-gray-900 truncate">
+                        {member.display_name || member.email}
+                      </div>
+                      {member.display_name && (
+                        <div className="text-sm text-gray-500 truncate">{member.email}</div>
+                      )}
+                    </div>
+                    <Badge variant="outline" className="text-xs">
+                      {member.role}
+                    </Badge>
+                  </div>
+                ))}
+                {memberSearch.includes('@') && !filteredMembers.some(m => m.email === memberSearch) && (
+                  <div className="px-4 py-2 border-t border-gray-200">
+                    <div className="text-sm text-gray-600">
+                      <Mail className="w-4 h-4 inline mr-2" />
+                      Invite <strong>{memberSearch}</strong> to workspace
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          
+          <div>
+            <Label htmlFor="reminder">Email Reminder</Label>
+            <Select value={reminderPlan} onValueChange={setReminderPlan}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="None">No Reminder</SelectItem>
+                <SelectItem value="OneTime">One-time (day before due)</SelectItem>
+                <SelectItem value="Daily">Daily Reminder</SelectItem>
+                <SelectItem value="Weekly">Weekly Reminder</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="flex justify-end space-x-2 pt-4">
+            <Button type="button" variant="outline" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={!title} className="bg-indigo-600 hover:bg-indigo-700">
+              Create Task
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// Main Dashboard Component
+const Dashboard = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+  const [workspaces, setWorkspaces] = useState([]);
+  const [currentWorkspace, setCurrentWorkspace] = useState(null);
+  const [activeTab, setActiveTab] = useState('created-tasks');
+  const [tasksAssignedToMe, setTasksAssignedToMe] = useState([]);
+  const [tasksAssignedByMe, setTasksAssignedByMe] = useState([]);
+  const [members, setMembers] = useState([]);
+  const [isCreateTaskOpen, setIsCreateTaskOpen] = useState(false);
+  const [isCreateWorkspaceOpen, setIsCreateWorkspaceOpen] = useState(false);
+  const [newWorkspaceName, setNewWorkspaceName] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [isPaymentOpen, setIsPaymentOpen] = useState(false);
+  const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteRole, setInviteRole] = useState('Member');
+  
+  useEffect(() => {
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    } else {
+      navigate('/');
+    }
+  }, [navigate]);
+  
+  useEffect(() => {
+    if (user) {
+      loadWorkspaces();
+    }
+  }, [user]);
+  
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const wsSlug = params.get('ws');
+    
+    if (wsSlug && workspaces.length > 0) {
+      const workspace = workspaces.find(w => w.slug === wsSlug);
+      if (workspace && (!currentWorkspace || currentWorkspace.id !== workspace.id)) {
+        setCurrentWorkspace(workspace);
+      }
+    } else if (workspaces.length > 0 && !currentWorkspace) {
+      setCurrentWorkspace(workspaces[0]);
+      navigate(`/dashboard?ws=${workspaces[0].slug}`, { replace: true });
+    }
+  }, [location.search, workspaces, currentWorkspace, navigate]);
+  
+  useEffect(() => {
+    if (currentWorkspace) {
+      loadData();
+    }
+  }, [currentWorkspace]);
+  
+  const loadWorkspaces = async () => {
+    try {
+      const response = await api.get('/workspaces');
+      setWorkspaces(response.data);
+    } catch (error) {
+      console.error('Failed to load workspaces:', error);
+      toast.error('Failed to load workspaces');
+    } finally {
+      setLoading(false);
+    }
+  };
+  
+  const loadData = async () => {
+    if (!currentWorkspace) return;
+    
+    try {
+      const [assignedToMe, assignedByMe, workspaceMembers] = await Promise.all([
+        api.get(`/workspaces/${currentWorkspace.slug}/tasks/assigned-to-me`),
+        api.get(`/workspaces/${currentWorkspace.slug}/tasks/assigned-by-me`),
+        api.get(`/workspaces/${currentWorkspace.slug}/members`)
+      ]);
+      
+      setTasksAssignedToMe(assignedToMe.data);
+      setTasksAssignedByMe(assignedByMe.data);
+      setMembers(workspaceMembers.data);
+    } catch (error) {
+      console.error('Failed to load data:', error);
+      toast.error('Failed to load workspace data');
+    }
+  };
+  
+  const handleWorkspaceChange = (workspace) => {
+    setCurrentWorkspace(workspace);
+    navigate(`/dashboard?ws=${workspace.slug}`);
+  };
+  
+  const handleCreateWorkspace = async () => {
+    if (!newWorkspaceName) return;
+    
+    try {
+      const response = await api.post('/workspaces', {
+        name: newWorkspaceName,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+      });
+      
+      const newWorkspace = response.data;
+      setWorkspaces([...workspaces, newWorkspace]);
+      setCurrentWorkspace(newWorkspace);
+      setNewWorkspaceName('');
+      setIsCreateWorkspaceOpen(false);
+      navigate(`/dashboard?ws=${newWorkspace.slug}`);
+      toast.success('Workspace created successfully');
+    } catch (error) {
+      toast.error('Failed to create workspace');
+    }
+  };
+  
+  const handleCreateTask = async (taskData) => {
+    await api.post(`/workspaces/${currentWorkspace.slug}/tasks`, taskData);
+    loadData(); // Reload tasks
+  };
+  
+  const handleUpdateTask = async (taskId, updateData) => {
+    await api.put(`/workspaces/${currentWorkspace.slug}/tasks/${taskId}`, updateData);
+    loadData(); // Reload tasks
+  };
+  
+  const handleLogout = async () => {
+    try {
+      await api.post('/logout');
+      localStorage.removeItem('user');
+      navigate('/');
+    } catch (error) {
+      console.error('Logout error:', error);
+      localStorage.removeItem('user');
+      navigate('/');
+    }
+  };
+  
+  const handleInviteMember = async () => {
+    if (!inviteEmail) return;
+    
+    try {
+      await api.post(`/workspaces/${currentWorkspace.slug}/invite`, {
+        email: inviteEmail,
+        role: inviteRole
+      });
+      
+      toast.success('Invitation sent successfully');
+      setIsInviteOpen(false);
+      setInviteEmail('');
+      setInviteRole('Member');
+      
+      // Reload members to show pending invitations
+      loadData();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to send invitation');
+    }
+  };
+  
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-indigo-600 mx-auto"></div>
+          <p className="mt-4 text-lg text-gray-600">Loading your workspace...</p>
+        </div>
+      </div>
+    );
+  }
+  
+  if (!user) return null;
+  
+  const currentMember = members.find(m => m.user_id === user.id);
+  
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200">
+        <div className="px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-2">
+                <Bell className="w-8 h-8 text-indigo-600" />
+                <h1 className="text-2xl font-bold text-gray-900">TaskChime</h1>
+              </div>
+              
+              {/* Workspace Selector */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" className="max-w-xs">
+                    <Building2 className="w-4 h-4 mr-2" />
+                    <span className="truncate">
+                      {currentWorkspace?.name || 'Select Workspace'}
+                    </span>
+                    <ChevronDown className="w-4 h-4 ml-2" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" className="w-64">
+                  {workspaces.map((workspace) => (
+                    <DropdownMenuItem
+                      key={workspace.id}
+                      onClick={() => handleWorkspaceChange(workspace)}
+                      className="flex items-center"
+                    >
+                      <Building2 className="w-4 h-4 mr-2" />
+                      {workspace.name}
+                    </DropdownMenuItem>
+                  ))}
+                  <DropdownMenuItem
+                    onClick={() => setIsCreateWorkspaceOpen(true)}
+                    className="flex items-center"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create workspace...
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+            
+            <div className="flex items-center space-x-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate(`/settings?ws=${currentWorkspace?.slug}`)}
+              >
+                <Settings className="w-4 h-4 mr-2" />
+                Settings
+              </Button>
+              
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-8 w-8 rounded-full">
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src={user.picture} alt={user.name} />
+                      <AvatarFallback>
+                        {user.name?.charAt(0)?.toUpperCase() || 'U'}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end">
+                  <div className="flex items-center justify-start gap-2 p-2">
+                    <div className="flex flex-col space-y-1 leading-none">
+                      <p className="font-medium">{user.name}</p>
+                      <p className="w-[200px] truncate text-sm text-muted-foreground">
+                        {user.email}
+                      </p>
+                    </div>
+                  </div>
+                  <DropdownMenuItem onClick={handleLogout}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          </div>
+        </div>
+      </header>
+      
+      {/* Main Content */}
+      <main className="px-6 py-8">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h2 className="text-3xl font-bold text-gray-900">
+                {currentWorkspace?.name || 'Dashboard'}
+              </h2>
+              <p className="text-gray-600 mt-1">
+                Manage your tasks and collaborate with your team
+              </p>
+            </div>
+            
+            <div className="flex space-x-3">
+              <Button 
+                onClick={() => setIsInviteOpen(true)}
+                variant="outline"
+                className="border-indigo-600 text-indigo-600 hover:bg-indigo-50"
+              >
+                <User className="w-4 h-4 mr-2" />
+                Invite Member
+              </Button>
+              <Button 
+                onClick={() => setIsCreateTaskOpen(true)}
+                className="bg-indigo-600 hover:bg-indigo-700"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Add Task
+              </Button>
+            </div>
+          </div>
+          
+          {/* Tasks Tabs */}
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="my-tasks">
+                My Tasks ({tasksAssignedToMe.length})
+              </TabsTrigger>
+              <TabsTrigger value="created-tasks">
+                Created Tasks ({tasksAssignedByMe.length})
+              </TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="my-tasks" className="space-y-4">
+              {tasksAssignedToMe.length > 0 ? (
+                <div className="grid gap-4">
+                  {tasksAssignedToMe.map((task) => (
+                    <TaskItem
+                      key={task.id}
+                      task={task}
+                      onUpdate={handleUpdateTask}
+                      currentUser={user}
+                      members={members}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <Card className="p-12 text-center">
+                  <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                    No tasks assigned to you
+                  </h3>
+                  <p className="text-gray-600">
+                    Tasks assigned to you will appear here
+                  </p>
+                </Card>
+              )}
+            </TabsContent>
+            
+            <TabsContent value="created-tasks" className="space-y-4">
+              {tasksAssignedByMe.length > 0 ? (
+                <div className="grid gap-4">
+                  {tasksAssignedByMe.map((task) => (
+                    <TaskItem
+                      key={task.id}
+                      task={task}
+                      onUpdate={handleUpdateTask}
+                      currentUser={user}
+                      members={members}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <Card className="p-12 text-center">
+                  <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                    No tasks created yet
+                  </h3>
+                  <p className="text-gray-600 mb-4">
+                    Create your first task to get started
+                  </p>
+                  <Button 
+                    onClick={() => setIsCreateTaskOpen(true)}
+                    className="bg-indigo-600 hover:bg-indigo-700"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Create Task
+                  </Button>
+                </Card>
+              )}
+            </TabsContent>
+          </Tabs>
+        </div>
+      </main>
+      
+      {/* Create Task Dialog */}
+      <CreateTaskDialog
+        isOpen={isCreateTaskOpen}
+        onClose={() => setIsCreateTaskOpen(false)}
+        onSubmit={handleCreateTask}
+        members={members}
+      />
+      
+      {/* Create Workspace Dialog */}
+      <Dialog open={isCreateWorkspaceOpen} onOpenChange={setIsCreateWorkspaceOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Create New Workspace</DialogTitle>
+            <DialogDescription>
+              Create a new workspace to organize your team's tasks.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="workspace-name">Workspace Name *</Label>
+              <Input
+                id="workspace-name"
+                value={newWorkspaceName}
+                onChange={(e) => setNewWorkspaceName(e.target.value)}
+                placeholder="e.g., Marketing Team, Project Alpha"
+                required
+              />
+            </div>
+            
+            <div className="flex justify-end space-x-2">
+              <Button 
+                variant="outline" 
+                onClick={() => setIsCreateWorkspaceOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button 
+                onClick={handleCreateWorkspace}
+                disabled={!newWorkspaceName}
+                className="bg-indigo-600 hover:bg-indigo-700"
+              >
+                Create Workspace
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Payment Dialog */}
+      <PaymentDialog
+        isOpen={isPaymentOpen}
+        onClose={() => setIsPaymentOpen(false)}
+        workspace={currentWorkspace}
+      />
+      
+      {/* Invite Member Dialog */}
+      <Dialog open={isInviteOpen} onOpenChange={setIsInviteOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <User className="w-5 h-5 text-indigo-600" />
+              <span>Invite Team Member</span>
+            </DialogTitle>
+            <DialogDescription>
+              Invite someone to join {currentWorkspace?.name}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="invite-email">Email Address *</Label>
+              <Input
+                id="invite-email"
+                type="email"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                placeholder="colleague@company.com"
+                required
+              />
+            </div>
+            
+            <div>
+              <Label htmlFor="invite-role">Role</Label>
+              <Select value={inviteRole} onValueChange={setInviteRole}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Member">Member - Can view and update assigned tasks</SelectItem>
+                  <SelectItem value="Manager">Manager - Can manage tasks and invite members</SelectItem>
+                  {currentMember?.role === 'Admin' && (
+                    <SelectItem value="Admin">Admin - Full workspace access</SelectItem>
+                  )}
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="flex space-x-2">
+              <Button variant="outline" onClick={() => setIsInviteOpen(false)} className="flex-1">
+                Cancel
+              </Button>
+              <Button 
+                onClick={handleInviteMember} 
+                disabled={!inviteEmail}
+                className="flex-1 bg-indigo-600 hover:bg-indigo-700"
+              >
+                Send Invitation
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+// Settings Page
+const SettingsPage = () => {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+  const [currentWorkspace, setCurrentWorkspace] = useState(null);
+  const [members, setMembers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [isPaymentOpen, setIsPaymentOpen] = useState(false);
+  const [isInviteOpen, setIsInviteOpen] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteRole, setInviteRole] = useState('Member');
+  
+  useEffect(() => {
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    } else {
+      navigate('/');
+    }
+  }, [navigate]);
+  
+  useEffect(() => {
+    if (user) {
+      loadWorkspaceData();
+    }
+  }, [user, location.search]);
+  
+  const loadWorkspaceData = async () => {
+    const params = new URLSearchParams(location.search);
+    const wsSlug = params.get('ws');
+    
+    if (!wsSlug) {
+      navigate('/dashboard');
+      return;
+    }
+    
+    try {
+      const [workspacesResponse, membersResponse] = await Promise.all([
+        api.get('/workspaces'),
+        api.get(`/workspaces/${wsSlug}/members`)
+      ]);
+      
+      const workspace = workspacesResponse.data.find(w => w.slug === wsSlug);
+      if (!workspace) {
+        navigate('/dashboard');
+        return;
+      }
+      
+      setCurrentWorkspace(workspace);
+      setMembers(membersResponse.data);
+    } catch (error) {
+      console.error('Failed to load workspace data:', error);
+      toast.error('Failed to load workspace data');
+      navigate('/dashboard');
+    } finally {
+      setLoading(false);
+    }
+  };
+  
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-indigo-600 mx-auto"></div>
+          <p className="mt-4 text-lg text-gray-600">Loading settings...</p>
+        </div>
+      </div>
+    );
+  }
+  
+  if (!user || !currentWorkspace) return null;
+  
+  const handleInviteMember = async () => {
+    if (!inviteEmail) return;
+    
+    try {
+      await api.post(`/workspaces/${currentWorkspace.slug}/invite`, {
+        email: inviteEmail,
+        role: inviteRole
+      });
+      
+      toast.success('Invitation sent successfully');
+      setIsInviteOpen(false);
+      setInviteEmail('');
+      setInviteRole('Member');
+      
+      // Reload members to show pending invitations
+      loadWorkspaceData();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Failed to send invitation');
+    }
+  };
+  
+  const currentMember = members.find(m => m.user_id === user.id);
+  const canManage = currentMember && ['Admin', 'Manager'].includes(currentMember.role);
+  
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white border-b border-gray-200">
+        <div className="px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <Button 
+                variant="ghost" 
+                onClick={() => navigate(`/dashboard?ws=${currentWorkspace.slug}`)}
+              >
+                ← Back to Dashboard
+              </Button>
+              <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
+            </div>
+          </div>
+        </div>
+      </header>
+      
+      {/* Main Content */}
+      <main className="px-6 py-8">
+        <div className="max-w-4xl mx-auto space-y-8">
+          {/* Workspace Info */}
+          {canManage && (
+            <Card className="p-6">
+              <CardHeader className="px-0 pt-0">
+                <CardTitle>Workspace Information</CardTitle>
+                <CardDescription>
+                  Basic information about your workspace
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="px-0">
+                <div className="grid gap-4">
+                  <div>
+                    <Label>Workspace Name</Label>
+                    <Input value={currentWorkspace.name} readOnly />
+                  </div>
+                  <div>
+                    <Label>Workspace Slug</Label>
+                    <Input value={currentWorkspace.slug} readOnly />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label>Timezone</Label>
+                      <Input value={currentWorkspace.timezone} readOnly />
+                    </div>
+                    <div>
+                      <Label>Locale</Label>
+                      <Input value={currentWorkspace.locale} readOnly />
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+          
+          {/* Members */}
+          <Card className="p-6">
+            <CardHeader className="px-0 pt-0">
+              <div className="flex items-center justify-between">
+                <div>
+                  <CardTitle>Team Members</CardTitle>
+                  <CardDescription>
+                    Manage workspace members and their roles
+                  </CardDescription>
+                </div>
+                {canManage && (
+                  <Button 
+                    onClick={() => setIsInviteOpen(true)}
+                    className="bg-indigo-600 hover:bg-indigo-700"
+                  >
+                    <User className="w-4 h-4 mr-2" />
+                    Invite Member
+                  </Button>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent className="px-0">
+              <div className="space-y-4">
+                {members.map((member) => (
+                  <div key={member.id} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <Avatar>
+                        <AvatarFallback>
+                          {member.display_name?.charAt(0)?.toUpperCase() || 
+                           member.email?.charAt(0)?.toUpperCase() || 'U'}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="font-medium">{member.display_name || member.email}</p>
+                        <p className="text-sm text-gray-600">{member.email}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <Badge variant="outline">
+                        {member.role}
+                      </Badge>
+                      <Badge 
+                        className={
+                          member.status === 'Active' 
+                            ? 'bg-green-100 text-green-800' 
+                            : 'bg-yellow-100 text-yellow-800'
+                        }
+                      >
+                        {member.status}
+                      </Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+          
+          {/* Plan & Billing */}
+          {canManage && (
+            <Card className="p-6">
+              <CardHeader className="px-0 pt-0">
+                <CardTitle>Plan & Billing</CardTitle>
+                <CardDescription>
+                  Manage your workspace plan and billing
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="px-0">
+                <div className="flex items-center justify-between p-4 border rounded-lg">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+                      <Crown className="w-5 h-5 text-indigo-600" />
+                    </div>
+                    <div>
+                      <p className="font-medium">Free Plan</p>
+                      <p className="text-sm text-gray-600">Up to 3 tasks per workspace</p>
+                    </div>
+                  </div>
+                  <Button 
+                    className="bg-indigo-600 hover:bg-indigo-700"
+                    onClick={() => setIsPaymentOpen(true)}
+                  >
+                    Upgrade to Pro
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      </main>
+      
+      {/* Payment Dialog */}
+      <PaymentDialog
+        isOpen={isPaymentOpen}
+        onClose={() => setIsPaymentOpen(false)}
+        workspace={currentWorkspace}
+      />
+    </div>
+  );
+};
+
+// Super Admin Page
+const SuperAdminPage = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [settings, setSettings] = useState({
+    email: {},
+    payment: {},
+    auth: {},
+    general: {}
+  });
+  const [newSetting, setNewSetting] = useState({ key: '', value: '', category: 'general' });
+  const [activeTab, setActiveTab] = useState('email');
+  
+  useEffect(() => {
+    checkAuthStatus();
+  }, []);
+  
+  const checkAuthStatus = async () => {
+    try {
+      const response = await api.get('/admin/settings');
+      setSettings(response.data);
+      setIsAuthenticated(true);
+    } catch (error) {
+      setIsAuthenticated(false);
+    }
+  };
+  
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    try {
+      await api.post('/admin/login', { email, password });
+      setIsAuthenticated(true);
+      await checkAuthStatus();
+      toast.success('Admin login successful');
+    } catch (error) {
+      toast.error('Invalid admin credentials');
+    }
+  };
+  
+  const handleUpdateSetting = async () => {
+    if (!newSetting.key || !newSetting.value) return;
+    
+    try {
+      await api.put('/admin/settings', newSetting);
+      
+      // Update local state
+      const updatedSettings = { ...settings };
+      const category = newSetting.category || 'general';
+      updatedSettings[category][newSetting.key] = newSetting.value;
+      setSettings(updatedSettings);
+      
+      setNewSetting({ key: '', value: '', category: 'general' });
+      toast.success('Setting updated successfully');
+    } catch (error) {
+      toast.error('Failed to update setting');
+    }
+  };
+  
+  const renderSettingsTab = (category, title) => {
+    const categorySettings = settings[category] || {};
+    
+    return (
+      <div className="space-y-4">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">{title}</h3>
+        
+        {Object.keys(categorySettings).length > 0 ? (
+          <div className="space-y-3">
+            {Object.entries(categorySettings).map(([key, value]) => (
+              <div key={key} className="grid grid-cols-3 gap-4 items-center p-3 bg-gray-50 rounded-lg">
+                <div className="font-medium text-sm">{key}</div>
+                <div className="truncate text-sm text-gray-600">
+                  {key.includes('KEY') || key.includes('SECRET') ? '••••••••' : value}
+                </div>
+                <div>
+                  <Badge variant="outline" className="text-green-600 border-green-200">Active</Badge>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-gray-500 text-center py-8">No {title.toLowerCase()} settings configured</p>
+        )}
+        
+        <div className="mt-6 p-4 border rounded-lg bg-white">
+          <h4 className="font-medium mb-4">Add/Update {title} Setting</h4>
+          <div className="grid grid-cols-3 gap-4">
+            <Select value={newSetting.key} onValueChange={(value) => setNewSetting({ ...newSetting, key: value })}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select setting" />
+              </SelectTrigger>
+              <SelectContent>
+                {category === 'email' && (
+                  <>
+                    <SelectItem value="SENDGRID_API_KEY">SendGrid API Key</SelectItem>
+                    <SelectItem value="SENDER_EMAIL">Sender Email</SelectItem>
+                  </>
+                )}
+                {category === 'payment' && (
+                  <>
+                    <SelectItem value="RAZORPAY_KEY_ID">Razorpay Key ID</SelectItem>
+                    <SelectItem value="RAZORPAY_KEY_SECRET">Razorpay Key Secret</SelectItem>
+                    <SelectItem value="ZOHO_CLIENT_ID">Zoho Billing Client ID</SelectItem>
+                    <SelectItem value="ZOHO_CLIENT_SECRET">Zoho Billing Client Secret</SelectItem>
+                    <SelectItem value="ZOHO_REFRESH_TOKEN">Zoho Billing Refresh Token</SelectItem>
+                    <SelectItem value="PAYPAL_CLIENT_ID">PayPal Client ID</SelectItem>
+                    <SelectItem value="PAYPAL_CLIENT_SECRET">PayPal Client Secret</SelectItem>
+                  </>
+                )}
+                {category === 'auth' && (
+                  <>
+                    <SelectItem value="GOOGLE_CLIENT_ID">Google OAuth Client ID</SelectItem>
+                    <SelectItem value="GOOGLE_CLIENT_SECRET">Google OAuth Client Secret</SelectItem>
+                  </>
+                )}
+                {category === 'general' && (
+                  <>
+                    <SelectItem value="APP_NAME">Application Name</SelectItem>
+                    <SelectItem value="SUPPORT_EMAIL">Support Email</SelectItem>
+                    <SelectItem value="COMPANY_ADDRESS">Company Address</SelectItem>
+                    <SelectItem value="DEMO_VIDEO_URL">Demo Video URL</SelectItem>
+                  </>
+                )}
+              </SelectContent>
+            </Select>
+            <Input
+              placeholder="Setting value"
+              type={newSetting.key.includes('SECRET') || newSetting.key.includes('KEY') ? 'password' : 'text'}
+              value={newSetting.value}
+              onChange={(e) => setNewSetting({ ...newSetting, value: e.target.value })}
+            />
+            <Button onClick={handleUpdateSetting} disabled={!newSetting.key || !newSetting.value}>
+              Update
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+  
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Shield className="w-5 h-5 text-indigo-600" />
+              <span>Super Admin Login</span>
+            </CardTitle>
+            <CardDescription>
+              Access the TaskChime admin dashboard
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+              <Button type="submit" className="w-full">
+                Login
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+  
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <header className="bg-white border-b border-gray-200">
+        <div className="px-6 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <Shield className="w-8 h-8 text-indigo-600" />
+              <h1 className="text-2xl font-bold text-gray-900">TaskChime Admin</h1>
+            </div>
+            <Badge className="bg-indigo-100 text-indigo-800">Super Admin</Badge>
+          </div>
+        </div>
+      </header>
+      
+      <main className="px-6 py-8">
+        <div className="max-w-6xl mx-auto">
+          <div className="mb-8">
+            <h2 className="text-3xl font-bold text-gray-900 mb-2">System Configuration</h2>
+            <p className="text-gray-600">Manage global settings for TaskChime</p>
+          </div>
+          
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="email" className="flex items-center space-x-2">
+                <Mail className="w-4 h-4" />
+                <span>Email Settings</span>
+              </TabsTrigger>
+              <TabsTrigger value="payment" className="flex items-center space-x-2">
+                <Crown className="w-4 h-4" />
+                <span>Payment Gateways</span>
+              </TabsTrigger>
+              <TabsTrigger value="auth" className="flex items-center space-x-2">
+                <Shield className="w-4 h-4" />
+                <span>Authentication</span>
+              </TabsTrigger>
+              <TabsTrigger value="general" className="flex items-center space-x-2">
+                <Settings className="w-4 h-4" />
+                <span>General</span>
+              </TabsTrigger>
+            </TabsList>
+            
+            <div className="mt-6">
+              <TabsContent value="email">
+                <Card className="p-6">
+                  {renderSettingsTab('email', 'Email Configuration')}
+                </Card>
+              </TabsContent>
+              
+              <TabsContent value="payment">
+                <Card className="p-6">
+                  {renderSettingsTab('payment', 'Payment Gateway Configuration')}
+                  <div className="mt-6 p-4 bg-blue-50 rounded-lg">
+                    <h4 className="font-medium text-blue-900 mb-2">Payment Gateway Setup Guide</h4>
+                    <ul className="text-sm text-blue-800 space-y-1">
+                      <li><strong>Razorpay:</strong> Get Key ID and Secret from Razorpay Dashboard</li>
+                      <li><strong>Zoho Billing:</strong> Create OAuth app and get Client ID, Secret, and Refresh Token</li>
+                      <li><strong>PayPal:</strong> Create app in PayPal Developer Console for Client ID and Secret</li>
+                    </ul>
+                  </div>
+                </Card>
+              </TabsContent>
+              
+              <TabsContent value="auth">
+                <Card className="p-6">
+                  {renderSettingsTab('auth', 'Authentication Configuration')}
+                  <div className="mt-6 p-4 bg-yellow-50 rounded-lg">
+                    <h4 className="font-medium text-yellow-900 mb-2">Current Authentication</h4>
+                    <p className="text-sm text-yellow-800">
+                      TaskChime is currently using Emergent's Google SSO system. 
+                      Configure Google OAuth credentials here if you want to use direct Google integration.
+                    </p>
+                  </div>
+                </Card>
+              </TabsContent>
+              
+              <TabsContent value="general">
+                <Card className="p-6">
+                  {renderSettingsTab('general', 'General Settings')}
+                </Card>
+              </TabsContent>
+            </div>
+          </Tabs>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+// Auth context
+const AuthContext = React.createContext();
+
+// Payment Dialog Component
+const PaymentDialog = ({ isOpen, onClose, workspace }) => {
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentProvider, setPaymentProvider] = useState('Razorpay');
+  
+  const handlePayment = async () => {
+    setIsProcessing(true);
+    
+    try {
+      // Create payment order
+      const response = await api.post(`/workspaces/${workspace.slug}/create-payment-order`, {
+        provider: paymentProvider
+      });
+      
+      const { order_id, amount, currency, key } = response.data;
+      
+      if (paymentProvider === 'Razorpay') {
+        // Load Razorpay script
+        const script = document.createElement('script');
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.onload = () => {
+          const options = {
+            key: key,
+            amount: amount,
+            currency: currency,
+            order_id: order_id,
+            name: 'TaskChime',
+            description: `Upgrade ${workspace.name} to Pro`,
+            handler: async (response) => {
+              try {
+                // Verify payment
+                await api.post(`/workspaces/${workspace.slug}/verify-payment`, {
+                  razorpay_order_id: response.razorpay_order_id,
+                  razorpay_payment_id: response.razorpay_payment_id,
+                  razorpay_signature: response.razorpay_signature
+                });
+                
+                toast.success('Payment successful! Workspace upgraded to Pro.');
+                onClose();
+                window.location.reload(); // Refresh to show Pro features
+              } catch (error) {
+                toast.error('Payment verification failed. Please contact support.');
+              }
+            },
+            prefill: {
+              name: 'User',
+              email: 'user@example.com'
+            },
+            theme: { color: '#6366f1' }
+          };
+          
+          const razorpay = new window.Razorpay(options);
+          razorpay.open();
+        };
+        document.body.appendChild(script);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Payment initiation failed');
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+  
+  return (
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center space-x-2">
+            <Crown className="w-5 h-5 text-yellow-600" />
+            <span>Upgrade to Pro</span>
+          </DialogTitle>
+          <DialogDescription>
+            Unlock unlimited tasks and advanced features for {workspace?.name}
+          </DialogDescription>
+        </DialogHeader>
+        
+        <div className="space-y-6">
+          <div className="text-center">
+            <div className="text-3xl font-bold text-gray-900">$20</div>
+            <div className="text-gray-600">per month</div>
+          </div>
+          
+          <div className="space-y-3">
+            <div className="flex items-center space-x-2">
+              <CheckCircle className="w-4 h-4 text-green-500" />
+              <span className="text-sm">Unlimited tasks</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <CheckCircle className="w-4 h-4 text-green-500" />
+              <span className="text-sm">Advanced reminders</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <CheckCircle className="w-4 h-4 text-green-500" />
+              <span className="text-sm">Priority support</span>
+            </div>
+            <div className="flex items-center space-x-2">
+              <CheckCircle className="w-4 h-4 text-green-500" />
+              <span className="text-sm">Team analytics</span>
+            </div>
+          </div>
+          
+          <div>
+            <Label htmlFor="provider">Payment Method</Label>
+            <Select value={paymentProvider} onValueChange={setPaymentProvider}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="Razorpay">Razorpay (Cards, UPI, Wallets)</SelectItem>
+                <SelectItem value="PayPal">PayPal (Coming Soon)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          
+          <div className="flex space-x-2">
+            <Button variant="outline" onClick={onClose} className="flex-1">
+              Cancel
+            </Button>
+            <Button 
+              onClick={handlePayment} 
+              disabled={isProcessing}
+              className="flex-1 bg-indigo-600 hover:bg-indigo-700"
+            >
+              {isProcessing ? 'Processing...' : 'Upgrade Now'}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+};
+
+// Protected Route Component
+const ProtectedRoute = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  
+  useEffect(() => {
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
+    setLoading(false);
+  }, []);
+  
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-indigo-600"></div>
+      </div>
+    );
+  }
+  
+  if (!user) {
+    return <Navigate to="/" replace />;
+  }
+  
+  return children;
+};
+
+// Main App Component
+function App() {
+  return (
+    <ErrorBoundary>
+      <div className="App">
+        <BrowserRouter>
+          <AuthContext.Provider value={{}}>
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/admin" element={<SuperAdminPage />} />
+              <Route path="/privacy" element={<PrivacyPolicy />} />
+              <Route path="/terms" element={<TermsOfService />} />
+              <Route 
+                path="/dashboard" 
+                element={
+                  <ProtectedRoute>
+                    <Dashboard />
+                  </ProtectedRoute>
+                } 
+              />
+              <Route 
+                path="/settings" 
+                element={
+                  <ProtectedRoute>
+                    <SettingsPage />
+                  </ProtectedRoute>
+                } 
+              />
+              {/* Catch-all route for 404s - MUST be last */}
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+            <Toaster />
+          </AuthContext.Provider>
+        </BrowserRouter>
+      </div>
+    </ErrorBoundary>
+  );
+}
+
+export default App;

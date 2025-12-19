@@ -1,0 +1,4 @@
+# Handle React Router client-side routing
+# Redirect all non-API routes to index.html so React Router can handle them
+/api/* https://taskchime.com/api/:splat 200
+/* /index.html 200
